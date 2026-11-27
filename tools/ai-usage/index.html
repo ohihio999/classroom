@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
   AI 額度儀表板 — AI CLI 月訂閱使用量
-  版號：v3.2.0
+  版號：v3.2.1
   版更記錄：
+  - v3.2.1 (2026-11-28) 帳號狀態卡依 Google 家庭頁與 Google One 實查更新：2 號、3 號無 AI Pro，4 號改由他人家庭分享，5 號開家庭並分享 AI Pro，6 號為管理員待成員加入。
   - v3.2.0 (2026-11-28) 新增 Codex 2 帳號（codex2）額度卡與趨勢線。
   - v3.1.0 (2026-11-28) 移除 AGY 帳號池卡片、Antigravity 額度卡與兩條 Antigravity 趨勢線（收集器 11/16 已停用）；
     新增「Google 帳號狀態」靜態卡片：六個帳號以編號＋稱呼顯示（不放 email、不放家庭成員姓名），列 Antigravity 狀態、AI Pro 方案與家庭。
@@ -194,31 +195,31 @@
   <div class="sub">Claude / Codex / Codex 2 每 5 分鐘收集</div>
   <div id="app"><div class="loading">載入中…</div></div>
   <section class="card" id="google-accounts">
-    <div class="card-head"><h2>Google 帳號狀態</h2><span class="badge">更新 2026/11/28</span></div>
+    <div class="card-head"><h2>Google 帳號狀態</h2><span class="badge">家庭實查 2026/11/28</span></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">1 主帳號</span><span class="badge st-off">Antigravity 停權</span></div>
       <div class="acct-line">11/12 發現；11/22 再確認仍停權</div>
       <div class="acct-line">AI Pro 18 個月・2026/9/29 起・推算 2028/3/29 到期</div>
       <div class="acct-line">家庭：開家庭（管理員）：4 位成員共用 YouTube Premium（到期 2027/10/1）；AI Pro 尚未分享給家庭</div></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">2 美國帳號</span><span class="badge st-off">Antigravity 停權</span></div>
       <div class="acct-line">11/12 發現</div>
-      <div class="acct-line">AI Pro 18 個月・起訂／到期待補</div>
-      <div class="acct-line">家庭：開家庭：成員含 3 號</div></div>
+      <div class="acct-line">目前無 AI Pro（Google One 只剩 15 GB 免費空間，11/28 查）</div>
+      <div class="acct-line">家庭：管理員，成員 3 號（另 1 個邀請已過期）；沒有方案可分享</div></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">3 美國付費版</span><span class="badge st-unk">Antigravity 未確認</span></div>
       <div class="acct-line">11/14 可登入，未實際使用</div>
-      <div class="acct-line">AI Pro 18 個月・起訂／到期待補</div>
-      <div class="acct-line">家庭：加入 2 號的家庭</div></div>
+      <div class="acct-line">目前無 AI Pro（Google One 只剩 15 GB 免費空間，11/28 查）</div>
+      <div class="acct-line">家庭：2 號家庭的成員；2 號也沒有方案可分享</div></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">4 女兒</span><span class="badge st-off">Antigravity 停權</span></div>
       <div class="acct-line">11/16 停權 → 11/22 恢復 → 11/24 再停權</div>
-      <div class="acct-line">AI Pro 12 個月・起訂／到期待補</div>
-      <div class="acct-line">家庭：加入 SEAL 家庭</div></div>
+      <div class="acct-line">AI Pro 5 TB・由家庭分享，2026/11/24 加入</div>
+      <div class="acct-line">家庭：他人家庭的成員（共 4 人）</div></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">5 老婆</span><span class="badge st-unk">Antigravity 未知</span></div>
       <div class="acct-line">未測試</div>
       <div class="acct-line">AI Pro 18 個月・2026/10/2 起・推算 2028/4/2 到期</div>
-      <div class="acct-line">家庭：獨立申請，無家庭</div></div>
+      <div class="acct-line">家庭：管理員，1 位成員；AI Pro 已分享給家庭</div></div>
     <div class="acct"><div class="acct-head"><span class="acct-name">6 兒子</span><span class="badge st-on">Antigravity 可用</span></div>
       <div class="acct-line">11/22 確認</div>
       <div class="acct-line">AI Pro 18 個月（由 Jio 提供）・2026/10/5 起・推算 2028/4/5 到期</div>
-      <div class="acct-line">家庭：獨立申請，無家庭</div></div>
+      <div class="acct-line">家庭：管理員，目前無成員（1 個邀請 12/10 失效）；AI Pro 沒分享</div></div>
     <div class="meter-reset" style="margin-top:10px">狀態依使用者回報手動更新；到期日為起訂日加月數推算，以 Google 顯示為準。</div>
   </section>
   <section class="card chart-card">
