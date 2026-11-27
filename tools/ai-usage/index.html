@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <!--
   AI 額度儀表板 — AI CLI 月訂閱使用量
-  版號：v3.0.0
+  版號：v3.1.0
   版更記錄：
+  - v3.1.0 (2026-11-28) 移除 AGY 帳號池卡片、Antigravity 額度卡與兩條 Antigravity 趨勢線（收集器 11/16 已停用）；
+    新增「Google 帳號狀態」靜態卡片：六個帳號以編號＋稱呼顯示（不放 email、不放家庭成員姓名），列 Antigravity 狀態、AI Pro 方案與家庭。
   - v3.0.0 (2026-10-05) 動態 AGY 帳號池、逐帳號 OAuth 授權、立即更新與配對管理；過期數字明確標示待更新。
   - v2.3.1 (2026-09-20) AGY 三帳號：改用登入資料短雜湊判斷「agy 目前登入」，同一組登入存到多個帳號時顯示警告；
     加上 /logout → 重新登入 → 存檔的設定步驟；存檔時自動清掉存錯的重複存檔。
@@ -165,7 +167,9 @@
   .acct:first-of-type { border-top: 0; padding-top: 0; }
   .acct-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .acct-name { flex: 1; font-weight: 700; font-size: 0.92rem; overflow-wrap: anywhere; }
-  .badge.on { color: #fff; background: var(--fill-good); border-color: var(--fill-good); }
+  .badge.on, .badge.st-on { color: #fff; background: var(--fill-good); border-color: var(--fill-good); }
+  .badge.st-off { color: #fff; background: var(--fill-crit); border-color: var(--fill-crit); }
+  .acct-line { font-size: 0.82rem; color: var(--ink-2); line-height: 1.6; }
   .acct-actions { display: flex; gap: 8px; margin-top: 10px; }
   .acct-actions { flex-wrap: wrap; }
   .meter-top { gap: 12px; }
@@ -186,18 +190,35 @@
 <body>
 <div class="wrap">
   <h1>AI 額度儀表板</h1>
-  <div class="sub">Claude / Codex 每 5 分鐘收集・AGY 帳號池每 15 分鐘查詢</div>
+  <div class="sub">Claude / Codex 每 5 分鐘收集</div>
   <div id="app"><div class="loading">載入中…</div></div>
-  <section class="card" id="agy-accounts">
-    <div class="card-head"><h2>AGY 帳號池</h2><span id="agy-local-badge" class="badge">僅檢視</span></div>
-    <div class="acct-actions">
-      <button id="agy-pair" class="act-btn" type="button">連接本機</button>
-      <button id="agy-add" class="act-btn" type="button" disabled>新增帳號</button>
-      <button id="agy-refresh" class="act-btn primary" type="button" disabled>立即更新全部</button>
-    </div>
-    <div id="agy-pool-state" class="meter-reset" style="margin:10px 0"></div>
-    <div id="agy-accounts-body"><div class="loading">載入中…</div></div>
-    <div id="agy-switch-msg" class="switch-msg"></div>
+  <section class="card" id="google-accounts">
+    <div class="card-head"><h2>Google 帳號狀態</h2><span class="badge">更新 2026/11/28</span></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">1 主帳號</span><span class="badge st-off">Antigravity 停權</span></div>
+      <div class="acct-line">11/12 發現；11/22 再確認仍停權</div>
+      <div class="acct-line">AI Pro 18 個月・2026/9/29 起・推算 2028/3/29 到期</div>
+      <div class="acct-line">家庭：開家庭（管理員）：4 位成員共用 YouTube Premium（到期 2027/10/1）；AI Pro 尚未分享給家庭</div></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">2 美國帳號</span><span class="badge st-off">Antigravity 停權</span></div>
+      <div class="acct-line">11/12 發現</div>
+      <div class="acct-line">AI Pro 18 個月・起訂／到期待補</div>
+      <div class="acct-line">家庭：開家庭：成員含 3 號</div></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">3 美國付費版</span><span class="badge st-unk">Antigravity 未確認</span></div>
+      <div class="acct-line">11/14 可登入，未實際使用</div>
+      <div class="acct-line">AI Pro 18 個月・起訂／到期待補</div>
+      <div class="acct-line">家庭：加入 2 號的家庭</div></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">4 女兒</span><span class="badge st-off">Antigravity 停權</span></div>
+      <div class="acct-line">11/16 停權 → 11/22 恢復 → 11/24 再停權</div>
+      <div class="acct-line">AI Pro 12 個月・起訂／到期待補</div>
+      <div class="acct-line">家庭：加入 SEAL 家庭</div></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">5 老婆</span><span class="badge st-unk">Antigravity 未知</span></div>
+      <div class="acct-line">未測試</div>
+      <div class="acct-line">AI Pro 18 個月・2026/10/2 起・推算 2028/4/2 到期</div>
+      <div class="acct-line">家庭：獨立申請，無家庭</div></div>
+    <div class="acct"><div class="acct-head"><span class="acct-name">6 兒子</span><span class="badge st-on">Antigravity 可用</span></div>
+      <div class="acct-line">11/22 確認</div>
+      <div class="acct-line">AI Pro 18 個月（由 Jio 提供）・2026/10/5 起・推算 2028/4/5 到期</div>
+      <div class="acct-line">家庭：獨立申請，無家庭</div></div>
+    <div class="meter-reset" style="margin-top:10px">狀態依使用者回報手動更新；到期日為起訂日加月數推算，以 Google 顯示為準。</div>
   </section>
   <section class="card chart-card">
     <div class="card-head"><h2>用量趨勢</h2><span id="sample-count" class="badge">載入中</span></div>
@@ -219,7 +240,7 @@
     </div>
     <div id="chart-wrap" class="chart-wrap"><div class="loading">等待歷史樣本…</div></div>
     <div id="chart-summary" class="chart-summary"></div>
-    <div id="chart-note" class="chart-note">歷史從新版收集器啟用後開始累積；區間消耗為相鄰樣本已用百分比的正增量，重置造成的下降不算消耗。Codex 無短期資料時會改用週額度並在名稱標明；Antigravity 本機來源暫時不可用時不顯示替代線。</div>
+    <div id="chart-note" class="chart-note">歷史從新版收集器啟用後開始累積；區間消耗為相鄰樣本已用百分比的正增量，重置造成的下降不算消耗。Codex 無短期資料時會改用週額度並在名稱標明。</div>
   </section>
   <footer id="foot"></footer>
   <button id="wake" class="wake" type="button">螢幕保持開啟：關</button>
@@ -229,7 +250,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, documentId, limit, onSnapshot, orderBy, query, startAt } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import { initAccountPool } from './accounts.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBf0sHTsndFCksNlh46G_2mw9rk5zmPdc0",
@@ -319,20 +339,6 @@ function render(data) {
       + xNote
     : `<div class="err">讀取失敗：${esc(x.error || "無資料")}</div>`);
 
-  const a = data.agy || {};
-  let aBody;
-  if (a.status === "ok") {
-    aBody = meter("Session 額度", a.session) + meter("Weekly 額度", a.weekly)
-      + meter("Claude 額度", a.claude) + meter("Claude Weekly 額度", a.claudeWeekly)
-      + `<div class="meter-reset">來源：Antigravity 本機服務・${fmtTime(a.collectedAt || a.checkedAt || data.collectedAt)}</div>`;
-  } else if (a.status === "error") {
-    aBody = `<div class="err">讀取失敗：${visibleText(a.error) || "無資料"}</div>`;
-  } else {
-    aBody = `<div class="state-note">未取得 Antigravity 額度。${visibleText(a.reason) || "目前沒有可靠的自動查詢來源。"}</div>`
-      + `<div class="meter-reset">${visibleText(a.action) || "請由 Antigravity 介面查看；不顯示其他來源的替代數字。"}</div>`
-      + (a.checkedAt ? `<div class="meter-reset">最後檢查 ${fmtTime(a.checkedAt)}・來源 ${visibleText(a.source || "antigravity-cli")}</div>` : "");
-  }
-  html += card("Antigravity", a.status === "ok" ? "LIVE" : "資料不可用", aBody);
 
   $app.innerHTML = html;
   lastCollectedAt = data.collectedAt || null;
@@ -367,9 +373,6 @@ onSnapshot(doc(db, "ai_usage", "current"), snap => {
   $app.innerHTML = `<div class="err">Firestore 連線失敗：${err.message}</div>`;
 });
 
-// ---------- 動態 AGY 帳號池 ----------
-initAccountPool({ db, doc, onSnapshot, meter, fmtTime });
-
 // ---------- 每 5 分鐘歷史樣本折線圖 ----------
 // 樣本和 current 共用 ai_usage collection，避免另開 collection 後必須先部署新規則。
 // 只用 Firestore 預設文件 ID 升序索引，從 7 天前的 sample ID cursor 開始限量查詢；
@@ -377,9 +380,7 @@ initAccountPool({ db, doc, onSnapshot, meter, fmtTime });
 const HISTORY_QUERY_LIMIT = 2100; // 每 5 分鐘一筆，7 天約 2016 筆，另留少量排程誤差緩衝。
 const SERIES = [
   { key: "claude", label: "Claude", color: "#d97706" },
-  { key: "codex", label: "Codex", color: "#2a78d6" },
-  { key: "agyGemini", label: "Antigravity Gemini", color: "#8b5cf6" },
-  { key: "agyClaude", label: "Antigravity Claude", color: "#ec4899" }
+  { key: "codex", label: "Codex", color: "#2a78d6" }
 ];
 let historySamples = [];
 let chartRangeHours = 24;
@@ -388,22 +389,13 @@ let chartMetric = "remaining";
 let unsubscribeHistory = null;
 
 function primaryPercent(data, key, windowName) {
-  const provider = key === "agyGemini" || key === "agyClaude" ? (data.agy || {}) : (data[key] || {});
+  const provider = data[key] || {};
   if (provider.status !== "ok") return null;
   if (key === "claude" || key === "codex") {
     const item = windowName === "week"
       ? provider.sevenDay
       : (provider.fiveHour || (key === "codex" ? provider.sevenDay : null));
     return item && item.percent != null ? Number(item.percent) : null;
-  }
-  if (key === "agyGemini" || key === "agyClaude") {
-    const agy = data.agy || {};
-    if (agy.status !== "ok") return null;
-    const item = key === "agyClaude"
-      ? (windowName === "week" ? agy.claudeWeekly : agy.claude)
-      : (windowName === "week" ? agy.weekly : agy.session);
-    const used = item ? (item.usedPercent ?? item.percent) : null;
-    return used != null ? Number(used) : null;
   }
   return null;
 }
