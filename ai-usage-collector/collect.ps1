@@ -1,7 +1,9 @@
 <#
   collect.ps1 — AI 額度收集腳本（AI 額度儀表板後端）
-  版號：v2.4.0
+  版號：v2.5.0
   版更記錄：
+  - v2.5.0 (2026-11-28) 同時收集兩個 Codex 帳號：codex（~\.codex）與 codex2（~\.codex-acc2），
+    以 CODEX_HOME 指定各自登入資料，寫入 codex／codex2 兩欄。
   - v2.4.0 (2026-11-28) 停止收集 Antigravity（agy）與 Gemini：不再掃本機 agy 服務、不再用 Google OAuth 查
     cloudcode-pa，兩欄固定寫 disabled；只收 Claude／Codex。恢復＝把 $collectGoogle 改回 $true。
   - v2.3.0 (2026-10-05) Claude 每 15 分鐘查詢、失敗退避並保留最後成功用量；帳號池獨立更新。
@@ -58,6 +60,7 @@ $result = [ordered]@{
     collectedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
     claude      = $null
     codex       = $null
+    codex2      = $null
     gemini      = $null
     agy         = $null
 }
@@ -151,7 +154,7 @@ function Get-CodexExe {
 
 # 即時查 Codex 額度：codex app-server 的 JSON-RPC `account/rateLimits/read`。
 # 不耗額度，也不需要使用者先跑過 Codex；access token 過期由 Codex CLI 自己換發。
-function Get-CodexRateLimitsLive {
+function Get-CodexRateLimitsLive([string]$codexHome) {
     $exe = Get-CodexExe
     if (-not $exe) { throw "找不到 codex 執行檔" }
     $psi = [Diagnostics.ProcessStartInfo]::new()
@@ -162,6 +165,7 @@ function Get-CodexRateLimitsLive {
     $psi.RedirectStandardError  = $true
     $psi.UseShellExecute        = $false
     $psi.CreateNoWindow         = $true
+    $psi.EnvironmentVariables["CODEX_HOME"] = $codexHome
     $p = [Diagnostics.Process]::Start($psi)
     try {
         $p.StandardInput.WriteLine('{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"clientInfo":{"name":"ai-usage-collector","title":"AI Usage Collector","version":"1.4.0"}}}')
@@ -191,70 +195,75 @@ function Get-CodexRateLimitsLive {
     }
 }
 
-try {
-    # 統一成 used_percent / window_minutes / resets_at(unix) 三欄，兩種來源共用後面的分類邏輯
-    $wins = @()
-    $planType = $null
-    $asOf = $null
-    $source = $null
-
+function Get-CodexResult([string]$codexHome, [string]$tag) {
     try {
-        $live = Get-CodexRateLimitsLive
-        foreach ($w in @($live.primary, $live.secondary)) {
-            if ($w -and $null -ne $w.usedPercent) {
-                $wins += [pscustomobject]@{
-                    used_percent   = $w.usedPercent
-                    window_minutes = $w.windowDurationMins
-                    resets_at      = $w.resetsAt
+        # 統一成 used_percent / window_minutes / resets_at(unix) 三欄，兩種來源共用後面的分類邏輯
+        $wins = @()
+        $planType = $null
+        $asOf = $null
+        $source = $null
+
+        try {
+            $live = Get-CodexRateLimitsLive $codexHome
+            foreach ($w in @($live.primary, $live.secondary)) {
+                if ($w -and $null -ne $w.usedPercent) {
+                    $wins += [pscustomobject]@{
+                        used_percent   = $w.usedPercent
+                        window_minutes = $w.windowDurationMins
+                        resets_at      = $w.resetsAt
+                    }
                 }
             }
-        }
-        if (-not $wins.Count) { throw "app-server 沒回任何窗口數據" }
-        $planType = "$($live.planType)"
-        $asOf     = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
-        $source   = "api"
-    } catch {
-        Write-Log "Codex 即時查詢失敗，回退 session 檔：$($_.Exception.Message)"
-        # 回退：翻最近的 session jsonl。該事件只有實際送出 Codex 請求時才寫入，數字可能已過期。
-        $rl = $null
-        $files = Get-ChildItem "$env:USERPROFILE\.codex\sessions" -Recurse -Filter "*.jsonl" |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 5
-        foreach ($f in $files) {
-            $hit = Select-String -Path $f.FullName -Pattern '"rate_limits"' | Select-Object -Last 1
-            if ($hit) {
-                $obj = $hit.Line | ConvertFrom-Json
-                $rl = $obj.payload.rate_limits
-                $asOf = if ($obj.timestamp) { $obj.timestamp } else { $f.LastWriteTime.ToString("yyyy-MM-ddTHH:mm:sszzz") }
-                break
+            if (-not $wins.Count) { throw "app-server 沒回任何窗口數據" }
+            $planType = "$($live.planType)"
+            $asOf     = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
+            $source   = "api"
+        } catch {
+            Write-Log "$tag 即時查詢失敗，回退 session 檔：$($_.Exception.Message)"
+            # 回退：翻最近的 session jsonl。該事件只有實際送出 Codex 請求時才寫入，數字可能已過期。
+            $rl = $null
+            $files = Get-ChildItem (Join-Path $codexHome "sessions") -Recurse -Filter "*.jsonl" |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 5
+            foreach ($f in $files) {
+                $hit = Select-String -Path $f.FullName -Pattern '"rate_limits"' | Select-Object -Last 1
+                if ($hit) {
+                    $obj = $hit.Line | ConvertFrom-Json
+                    $rl = $obj.payload.rate_limits
+                    $asOf = if ($obj.timestamp) { $obj.timestamp } else { $f.LastWriteTime.ToString("yyyy-MM-ddTHH:mm:sszzz") }
+                    break
+                }
             }
+            if (-not $rl) { throw "即時查詢失敗，且 sessions 中也找不到 rate_limits 記錄" }
+            $wins = @($rl.primary, $rl.secondary) | Where-Object { $_ -and $null -ne $_.used_percent }
+            $planType = "$($rl.plan_type)"
+            $source = "session"
         }
-        if (-not $rl) { throw "即時查詢失敗，且 sessions 中也找不到 rate_limits 記錄" }
-        $wins = @($rl.primary, $rl.secondary) | Where-Object { $_ -and $null -ne $_.used_percent }
-        $planType = "$($rl.plan_type)"
-        $source = "session"
-    }
 
-    # Codex 0.134 起 rate_limits 可能只剩單一窗口（週窗口在 primary、secondary=null），
-    # 不能假設 primary=5h/secondary=週，改用窗口長度分類（<=1440 分鐘視為 5 小時窗口）
-    $five = $wins | Where-Object { $null -ne $_.window_minutes -and $_.window_minutes -le 1440 } | Select-Object -First 1
-    $week = $wins | Where-Object { $null -ne $_.window_minutes -and $_.window_minutes -gt 1440 } | Select-Object -First 1
-    if (-not $five -and -not $week -and $wins.Count -gt 0) {
-        # 舊格式保險：沒有 window_minutes 就照位置解讀
-        $five = $wins[0]
-        if ($wins.Count -gt 1) { $week = $wins[1] }
+        # Codex 0.134 起 rate_limits 可能只剩單一窗口（週窗口在 primary、secondary=null），
+        # 不能假設 primary=5h/secondary=週，改用窗口長度分類（<=1440 分鐘視為 5 小時窗口）
+        $five = $wins | Where-Object { $null -ne $_.window_minutes -and $_.window_minutes -le 1440 } | Select-Object -First 1
+        $week = $wins | Where-Object { $null -ne $_.window_minutes -and $_.window_minutes -gt 1440 } | Select-Object -First 1
+        if (-not $five -and -not $week -and $wins.Count -gt 0) {
+            # 舊格式保險：沒有 window_minutes 就照位置解讀
+            $five = $wins[0]
+            if ($wins.Count -gt 1) { $week = $wins[1] }
+        }
+        return [ordered]@{
+            status   = "ok"
+            planType = $planType
+            asOf     = $asOf
+            source   = $source
+            fiveHour = if ($five) { @{ percent = [math]::Round($five.used_percent, 1); resetsAt = ConvertFrom-Unix $five.resets_at } } else { $null }
+            sevenDay = if ($week) { @{ percent = [math]::Round($week.used_percent, 1); resetsAt = ConvertFrom-Unix $week.resets_at } } else { $null }
+        }
+    } catch {
+        Write-Log "$tag 失敗: $($_.Exception.Message)"
+        return @{ status = "error"; error = $_.Exception.Message }
     }
-    $result.codex = [ordered]@{
-        status   = "ok"
-        planType = $planType
-        asOf     = $asOf
-        source   = $source
-        fiveHour = if ($five) { @{ percent = [math]::Round($five.used_percent, 1); resetsAt = ConvertFrom-Unix $five.resets_at } } else { $null }
-        sevenDay = if ($week) { @{ percent = [math]::Round($week.used_percent, 1); resetsAt = ConvertFrom-Unix $week.resets_at } } else { $null }
-    }
-} catch {
-    $result.codex = @{ status = "error"; error = $_.Exception.Message }
-    Write-Log "Codex 失敗: $($_.Exception.Message)"
 }
+
+$result.codex  = Get-CodexResult (Join-Path $env:USERPROFILE ".codex") "Codex"
+$result.codex2 = Get-CodexResult (Join-Path $env:USERPROFILE ".codex-acc2") "Codex2"
 
 # ---------- Gemini ----------
 # 2026-11-28 起停用 Google 端（Gemini／Antigravity）查詢，避免帳號再被判定違規。
@@ -542,7 +551,7 @@ try {
     }
 
     $codexTag = if ($result.codex.source) { "$($result.codex.status)/$($result.codex.source)" } else { "$($result.codex.status)" }
-    Write-Log "OK sample=$sampleId claude=$($result.claude.status) codex=$codexTag gemini=$($result.gemini.status) agy=$($result.agy.status)$(if ($result.agy.accountKey) { "/$($result.agy.accountKey)" })"
+    Write-Log "OK sample=$sampleId claude=$($result.claude.status) codex=$codexTag codex2=$($result.codex2.status)/$($result.codex2.source) gemini=$($result.gemini.status) agy=$($result.agy.status)$(if ($result.agy.accountKey) { "/$($result.agy.accountKey)" })"
 } catch {
     Write-Log "Firestore 寫入失敗: $($_.Exception.Message)"
     exit 1

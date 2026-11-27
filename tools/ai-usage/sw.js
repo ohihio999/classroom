@@ -1,7 +1,8 @@
 /*
   AI 額度儀表板 — Service Worker（讓頁面可「加到主畫面」常駐、短暫斷線也打得開）
-  版號：v1.5.0
+  版號：v1.6.0
   版更記錄：
+  - v1.6.0 (2026-11-28) 更新外殼至 v14，載入 Codex 2 卡片。
   - v1.5.0 (2026-11-28) 移除帳號池模組 accounts.js，更新外殼至 v13。
   - v1.4.0 (2026-10-05) 新帳號池模組使用 network-first，更新外殼至 v12。
   - v1.3.4 (2026-09-20) 更新外殼快取，載入 AGY 三帳號重複存檔警告與設定步驟。
@@ -19,7 +20,7 @@
   注意：額度數字走 Firestore 即時連線，一律不快取；這裡只快取靜態外殼。
   改動內容時要把 CACHE 版號往上加，舊快取才會被清掉。
 */
-const CACHE = "ai-usage-v13";
+const CACHE = "ai-usage-v14";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

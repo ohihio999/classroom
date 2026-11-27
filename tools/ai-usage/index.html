@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
   AI 額度儀表板 — AI CLI 月訂閱使用量
-  版號：v3.1.0
+  版號：v3.2.0
   版更記錄：
+  - v3.2.0 (2026-11-28) 新增 Codex 2 帳號（codex2）額度卡與趨勢線。
   - v3.1.0 (2026-11-28) 移除 AGY 帳號池卡片、Antigravity 額度卡與兩條 Antigravity 趨勢線（收集器 11/16 已停用）；
     新增「Google 帳號狀態」靜態卡片：六個帳號以編號＋稱呼顯示（不放 email、不放家庭成員姓名），列 Antigravity 狀態、AI Pro 方案與家庭。
   - v3.0.0 (2026-10-05) 動態 AGY 帳號池、逐帳號 OAuth 授權、立即更新與配對管理；過期數字明確標示待更新。
@@ -190,7 +191,7 @@
 <body>
 <div class="wrap">
   <h1>AI 額度儀表板</h1>
-  <div class="sub">Claude / Codex 每 5 分鐘收集</div>
+  <div class="sub">Claude / Codex / Codex 2 每 5 分鐘收集</div>
   <div id="app"><div class="loading">載入中…</div></div>
   <section class="card" id="google-accounts">
     <div class="card-head"><h2>Google 帳號狀態</h2><span class="badge">更新 2026/11/28</span></div>
@@ -327,17 +328,19 @@ function render(data) {
       + (c.error ? `<div class="stale">${esc(c.error)}</div>` : "")
     : `<div class="err">讀取失敗：${esc(c.error || "無資料")}</div>`);
 
-  const x = data.codex || {};
+  for (const [ckey, ctitle] of [["codex", "Codex"], ["codex2", "Codex 2"]]) {
+  const x = data[ckey] || {};
   // source：api＝每輪即時向 Codex 查（不必先用過 Codex）；session＝回退去翻 session 檔，數字可能是舊的
   const xNote = !x.asOf ? ""
     : x.source === "api"
       ? `<div class="meter-reset">即時查詢 ${fmtTime(x.asOf)}</div>`
       : `<div class="meter-reset stale">數據時間 ${fmtTime(x.asOf)}（取自最近一次 Codex 使用，可能已過期）</div>`;
-  html += card("Codex", x.planType ? x.planType.toUpperCase() : "", x.status === "ok"
+  html += card(ctitle, x.planType ? x.planType.toUpperCase() : "", x.status === "ok"
     ? meter("5 小時窗口", x.fiveHour) + meter("週額度", x.sevenDay)
       + (!x.fiveHour && x.sevenDay ? `<div class="state-note">此版 Codex 僅回報週額度，無 5 小時窗口數據。</div>` : "")
       + xNote
     : `<div class="err">讀取失敗：${esc(x.error || "無資料")}</div>`);
+  }
 
 
   $app.innerHTML = html;
@@ -380,7 +383,8 @@ onSnapshot(doc(db, "ai_usage", "current"), snap => {
 const HISTORY_QUERY_LIMIT = 2100; // 每 5 分鐘一筆，7 天約 2016 筆，另留少量排程誤差緩衝。
 const SERIES = [
   { key: "claude", label: "Claude", color: "#d97706" },
-  { key: "codex", label: "Codex", color: "#2a78d6" }
+  { key: "codex", label: "Codex", color: "#2a78d6" },
+  { key: "codex2", label: "Codex 2", color: "#0f9f9a" }
 ];
 let historySamples = [];
 let chartRangeHours = 24;
@@ -391,10 +395,10 @@ let unsubscribeHistory = null;
 function primaryPercent(data, key, windowName) {
   const provider = data[key] || {};
   if (provider.status !== "ok") return null;
-  if (key === "claude" || key === "codex") {
+  if (key === "claude" || key === "codex" || key === "codex2") {
     const item = windowName === "week"
       ? provider.sevenDay
-      : (provider.fiveHour || (key === "codex" ? provider.sevenDay : null));
+      : (provider.fiveHour || (key === "codex" || key === "codex2" ? provider.sevenDay : null));
     return item && item.percent != null ? Number(item.percent) : null;
   }
   return null;
@@ -416,14 +420,14 @@ function metricPoints(samples, key) {
 }
 
 function seriesLabel(series, samples) {
-  if (series.key !== "codex" || chartWindow !== "short") return series.label;
+  if ((series.key !== "codex" && series.key !== "codex2") || chartWindow !== "short") return series.label;
   const usesWeekly = samples.some(sample => {
-    const codex = sample.data.codex || {};
+    const codex = sample.data[series.key] || {};
     const hasShort = codex.fiveHour && codex.fiveHour.percent != null;
     const hasWeekly = codex.sevenDay && codex.sevenDay.percent != null;
     return codex.status === "ok" && !hasShort && hasWeekly;
   });
-  return usesWeekly ? "Codex（週額度）" : series.label;
+  return usesWeekly ? `${series.label}（週額度）` : series.label;
 }
 
 function svgPath(points, xFor, yFor) {
