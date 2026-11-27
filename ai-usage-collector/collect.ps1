@@ -1,7 +1,9 @@
 <#
   collect.ps1 — AI 額度收集腳本（AI 額度儀表板後端）
-  版號：v2.3.0
+  版號：v2.4.0
   版更記錄：
+  - v2.4.0 (2026-11-28) 停止收集 Antigravity（agy）與 Gemini：不再掃本機 agy 服務、不再用 Google OAuth 查
+    cloudcode-pa，兩欄固定寫 disabled；只收 Claude／Codex。恢復＝把 $collectGoogle 改回 $true。
   - v2.3.0 (2026-10-05) Claude 每 15 分鐘查詢、失敗退避並保留最後成功用量；帳號池獨立更新。
   - v2.2.0 (2026-09-19) Antigravity 額度改成可按帳號分開保存：取得額度的同一個本機端點另呼叫
     `GetUserStatus` 只為了辨識登入 email，再用 repo 外的 `~\.agy-failover\accounts.json` 換成
@@ -255,6 +257,11 @@ try {
 }
 
 # ---------- Gemini ----------
+# 2026-11-28 起停用 Google 端（Gemini／Antigravity）查詢，避免帳號再被判定違規。
+$collectGoogle = $false
+if (-not $collectGoogle) {
+    $result.gemini = [ordered]@{ status = "disabled"; reason = "已停止收集" }
+} else {
 try {
     # OAuth client（公開 installed-app client，repo 公開不可硬編碼）：優先讀 repo 外私有設定檔；
     # 設定檔遺失時才回退抽 npm bundle 並自動補寫，之後即使移除 npm gemini 套件也不會斷。
@@ -321,6 +328,7 @@ try {
 } catch {
     $result.gemini = @{ status = "error"; error = $_.Exception.Message }
     Write-Log "Gemini 失敗: $($_.Exception.Message)"
+}
 }
 
 # ---------- agy／Antigravity ----------
@@ -494,7 +502,7 @@ function Get-AntigravityQuota {
     }
 }
 
-$result.agy = Get-AntigravityQuota
+$result.agy = if ($collectGoogle) { Get-AntigravityQuota } else { [ordered]@{ status = "disabled"; reason = "已停止收集" } }
 
 # ---------- 寫入 Firestore（current + 不覆寫的時間序列） ----------
 try {
