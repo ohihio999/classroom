@@ -1,6 +1,7 @@
 <!--
-  版本：v6.46
+  版本：v6.48
   版更記錄：
+  v6.48 (2026-12-07) [Claude Code / Opus 5.5] - 新增「換電腦／換機接手」卡片（💻 → modal 說明書）：對 AI 說「換電腦」，AI 先列 14 項選單——舊機 SSD 唯讀救資料＋四道驗證、照清單分層裝軟體、Codex 雙帳號（codex／codex2）建置與不重新登入、匯入舊機 Claude／Codex 對話、還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單、修 codex2。技能正本 %USERPROFILE%\.codex\skills\machine-migration\SKILL.md（併入原 ai-terminal-setup）。卡片不含任何帳密或個人檔案內容。排在最後（order 38）。CARD_CONTENT_VERSION 44→46（跳過 45：線上 v6.47「員工上網稽核」卡片曾用 45，該版 2026-11-27 被舊 repo 整站部署蓋掉，原始碼尚未救回，本版不含該卡片）。
   v6.46 (2026-11-16) [Claude Code / Opus 5.5] - 新增「公司年度行事曆」卡片（📅 → modal 說明書）：對 AI 說「做明年行事曆」，AI 以去年定案檔為版型，讀人事總處辦公日曆表標國定假日、加公司固定特休、重算每月休日，匯出上傳用 SIC_CAL-YYYY.pdf；之後說「行事曆加 11/23 放假」即可追加。技能正本 C:\Users\admin\.codex\skills\sic-calendar\SKILL.md，程式 C:\Code\sic-calendar\sic_cal.py。卡片不含公司地址電話。排在最後（order 37）。CARD_CONTENT_VERSION 43→44。
   v6.45 (2026-11-15) [Claude Code / Opus 5.5] - 新增「整理桌面／整理檔案」卡片（🗂️ → modal 說明書）：對 AI 說「整理桌面」或「整理檔案」，AI 讀內容判讀、截圖依 30 分鐘時段成段放同一夾、改可搜尋檔名，出 Excel 對照表等你確認後一律搬到 D 槽既有結構，留還原紀錄。技能正本 C:\Users\admin\.codex\skills\file-organizer\SKILL.md。卡片不含任何個人檔案內容。排在最後（order 36）。CARD_CONTENT_VERSION 42→43。
   v6.44 (2026-11-14) [Claude Code / Opus 5.5] - Antigravity 帳號因違反服務條款停權，停用相關入口：「AI 工作台」改為 4 個分頁（拿掉 3 個 AGY 分頁，桌面捷徑同步改）；「AI 額度儀表板」拿掉 🚀（agyswitch:// 會啟動多帳號切換 agy-switcher），說明改為切換已停用。CARD_CONTENT_VERSION 41→42。
@@ -1292,6 +1293,42 @@ D:\本機MD檔\30_研究\課程逐字稿整理\&lt;同名&gt;\　課程包 MD �
   </div>
 </div>
 
+<!-- machine-migration modal（v6.48） -->
+<div class="modal-overlay" id="machineMigrationModal" onclick="closeOnOverlay(event)">
+  <div class="modal" style="max-height:90vh">
+    <button class="modal-close" onclick="closeMachineMigration()">✕</button>
+    <div class="modal-title">💻 換電腦／換機接手</div>
+    <div class="modal-sub">舊電腦壞了或換新機：把 SSD 資料救出來、軟體裝齊、AI 環境（Claude／Codex／Codex2）接上，不用重新登入</div>
+
+    <div class="step">
+      <div class="step-label">① 怎麼叫</div>
+      <div class="cmd-box">換電腦　／　換機接手　／　SSD 救資料　／　codex2 打不開</div>
+      <div style="font-size:12px;color:#888;margin-top:6px">AI 會先列 14 項功能選單，選號碼就好（可複選）。</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="step">
+      <div class="step-label">② 換機順序</div>
+      <div class="cmd-box" style="font-family:sans-serif;line-height:1.75">
+        1. <strong>救 SSD</strong>：舊 SSD 用 NVMe 外接盒接上，系統管理員唯讀複製（不在舊碟上改任何東西）。<br>
+        2. <strong>驗證</strong>：逐夾對帳、對話檔 hash、漏網檔掃描、金鑰核對。<br>
+        3. <strong>裝軟體</strong>：照清單分三層，先試算再裝；清單之後慢慢加。<br>
+        4. <strong>先放 Codex 登入檔，再第一次開 Codex</strong>，兩個帳號都不用重新登入。<br>
+        5. 建 codex2、匯入舊對話（/resume 看得到）、合併記憶與 skills（每步先給你確認）。<br>
+        6. 還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單，最後健康檢查。
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="step">
+      <div class="step-label">技能正本</div>
+      <div class="cmd-box">%USERPROFILE%\.codex\skills\machine-migration\SKILL.md</div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="htmlVisualizerModal" onclick="closeOnOverlay(event)">
   <div class="modal" style="max-height:90vh">
     <button class="modal-close" onclick="closeHtmlVisualizer()">✕</button>
@@ -1882,7 +1919,7 @@ const getGroqKeyFn = httpsCallable(functions, 'getGroqKey');
 const getAssemblyAIKeyFn = httpsCallable(functions, 'getAssemblyAIKey');
 const ALLOWED_EMAIL = 'ohihio@gmail.com';
 const TOOLS_COL = 'admin_tools';
-const CARD_CONTENT_VERSION = 44;
+const CARD_CONTENT_VERSION = 46;
 const VIDEO_AGENT_PROMPTS = {
   talkcraft: '使用 video-talkcraft 技能製作影片。先讀 C:/Code/video-tools-launcher/LOCAL-SETUP.md，使用 C:/Code/video-talkcraft 的現有安裝與專屬 Python 環境。先問我稿子、配音、圖片所在位置，以及發布平台與畫幅；先做首鏡預覽。繁體中文，使用本機能力與現有訂閱，付費 API 先告知並等我確認。不要自動發布。',
   autopilot: '使用 video-autopilot 技能與已配置的 editkin MCP。先讀 C:/Code/video-tools-launcher/LOCAL-SETUP.md，再讀 C:/Code/video-autopilot-kit/SETUP.md，先問品牌、內容類型與製作設定三區。請使用本機媒體引擎與現有訂閱，先確認 MCP 可用及本次需要的能力；缺少時說明，不可偽造完成。先問素材路徑，工程限配置的 workspace，由我審片及發布。付費 API 先告知並等我確認。',
@@ -1952,7 +1989,8 @@ const DEFAULT_TOOLS = [
   { id: 'gift-receipt', title: '筆記本・桌曆・月曆簽收', description: '每年發放的筆記本、桌曆、月曆，點人名勾品項後手寫簽收；可列印年度簽收表', icon: '📒', actionType: 'link', href: '/gift-receipt/', order: 34, createdAt: '2026-11-09T00:00:00+08:00' },
   { id: 'event-signup', title: '活動報名（代填＋行事曆）', description: '對 AI 說「去報名＋網址」：代填表單、你自己送出，送出後自動加行事曆含議程', icon: '📝', actionType: 'modal', modalFn: 'openEventSignup', infoFn: 'openEventSignup', order: 35, createdAt: '2026-11-13T00:00:00+08:00' },
   { id: 'file-organizer', title: '整理桌面／整理檔案', description: '對 AI 說「整理桌面」：讀內容改名、截圖依時段成段，確認後全部搬到 D 槽', icon: '🗂️', actionType: 'modal', modalFn: 'openFileOrganizer', infoFn: 'openFileOrganizer', order: 36, createdAt: '2026-11-15T00:00:00+08:00' },
-  { id: 'sic-calendar', title: '公司年度行事曆', description: '對 AI 說「做明年行事曆」：照去年版型標假日、算休日，匯出上傳用 PDF', icon: '📅', actionType: 'modal', modalFn: 'openSicCalendar', infoFn: 'openSicCalendar', order: 37, createdAt: '2026-11-16T00:00:00+08:00' }
+  { id: 'sic-calendar', title: '公司年度行事曆', description: '對 AI 說「做明年行事曆」：照去年版型標假日、算休日，匯出上傳用 PDF', icon: '📅', actionType: 'modal', modalFn: 'openSicCalendar', infoFn: 'openSicCalendar', order: 37, createdAt: '2026-11-16T00:00:00+08:00' },
+  { id: 'machine-migration', title: '換電腦／換機接手', description: '對 AI 說「換電腦」：救 SSD、裝軟體、接上 Claude／Codex／Codex2 不重新登入', icon: '💻', actionType: 'modal', modalFn: 'openMachineMigration', infoFn: 'openMachineMigration', order: 38, createdAt: '2026-12-07T00:00:00+08:00' }
 ];
 
 let toolsState = DEFAULT_TOOLS.map(tool => ({ ...tool }));
@@ -2559,6 +2597,14 @@ function openSicCalendar() {
 }
 function closeSicCalendar() {
   document.getElementById('sicCalendarModal').classList.remove('open');
+}
+
+// machine-migration（換電腦／換機接手）modal
+function openMachineMigration() {
+  document.getElementById('machineMigrationModal').classList.add('open');
+}
+function closeMachineMigration() {
+  document.getElementById('machineMigrationModal').classList.remove('open');
 }
 
 // drink-order（訂飲料）modal
