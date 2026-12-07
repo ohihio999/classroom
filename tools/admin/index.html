@@ -1,7 +1,7 @@
 <!--
   版本：v6.48
   版更記錄：
-  v6.48 (2026-12-07) [Claude Code / Opus 5.5] - 新增「換電腦／換機接手」卡片（💻 → modal 說明書）：對 AI 說「換電腦」，AI 先列 14 項選單——舊機 SSD 唯讀救資料＋四道驗證、照清單分層裝軟體、Codex 雙帳號（codex／codex2）建置與不重新登入、匯入舊機 Claude／Codex 對話、還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單、修 codex2。技能正本 %USERPROFILE%\.codex\skills\machine-migration\SKILL.md（併入原 ai-terminal-setup）。卡片不含任何帳密或個人檔案內容。排在最後（order 38）。CARD_CONTENT_VERSION 45→46。同版把 2026-11-27 被舊 repo 整站部署蓋掉的 v6.47「員工上網稽核」卡片從 Hosting 11/17 版本 84c59647 原樣救回作為底稿。
+  v6.48 (2026-12-07) [Claude Code / Opus 5.5] - 新增「換電腦／換機接手」卡片（💻 → modal 說明書）：對 AI 說「換電腦」，AI 先列 16 項選單——舊機 SSD 唯讀救資料＋四道驗證、照清單分層裝軟體、Codex 雙帳號（codex／codex2）建置與不重新登入、匯入舊機 Claude／Codex 對話、還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單、交易環境（開戰）檢查與寫死路徑掃描、修 codex2。技能正本 %USERPROFILE%\.codex\skills\machine-migration\SKILL.md（併入原 ai-terminal-setup）。卡片不含任何帳密或個人檔案內容。排在最後（order 38）。CARD_CONTENT_VERSION 45→46。同版把 2026-11-27 被舊 repo 整站部署蓋掉的 v6.47「員工上網稽核」卡片從 Hosting 11/17 版本 84c59647 原樣救回作為底稿。
   v6.47 (2026-11-17) [Codex] - 新增員工上網稽核卡片；公司帳號登入並開啟後台按鈕走本機 sicaudit://login；點卡片開內網後台。CARD_CONTENT_VERSION 44→45。
   v6.46 (2026-11-16) [Claude Code / Opus 5.5] - 新增「公司年度行事曆」卡片（📅 → modal 說明書）：對 AI 說「做明年行事曆」，AI 以去年定案檔為版型，讀人事總處辦公日曆表標國定假日、加公司固定特休、重算每月休日，匯出上傳用 SIC_CAL-YYYY.pdf；之後說「行事曆加 11/23 放假」即可追加。技能正本 C:\Users\admin\.codex\skills\sic-calendar\SKILL.md，程式 C:\Code\sic-calendar\sic_cal.py。卡片不含公司地址電話。排在最後（order 37）。CARD_CONTENT_VERSION 43→44。
   v6.45 (2026-11-15) [Claude Code / Opus 5.5] - 新增「整理桌面／整理檔案」卡片（🗂️ → modal 說明書）：對 AI 說「整理桌面」或「整理檔案」，AI 讀內容判讀、截圖依 30 分鐘時段成段放同一夾、改可搜尋檔名，出 Excel 對照表等你確認後一律搬到 D 槽既有結構，留還原紀錄。技能正本 C:\Users\admin\.codex\skills\file-organizer\SKILL.md。卡片不含任何個人檔案內容。排在最後（order 36）。CARD_CONTENT_VERSION 42→43。
@@ -1306,7 +1306,7 @@ D:\本機MD檔\30_研究\課程逐字稿整理\&lt;同名&gt;\　課程包 MD �
     <div class="step">
       <div class="step-label">① 怎麼叫</div>
       <div class="cmd-box">換電腦　／　換機接手　／　SSD 救資料　／　codex2 打不開</div>
-      <div style="font-size:12px;color:#888;margin-top:6px">AI 會先列 14 項功能選單，選號碼就好（可複選）。</div>
+      <div style="font-size:12px;color:#888;margin-top:6px">AI 會先列 16 項功能選單，選號碼就好（可複選）。</div>
     </div>
 
     <hr class="divider">
@@ -1319,7 +1319,8 @@ D:\本機MD檔\30_研究\課程逐字稿整理\&lt;同名&gt;\　課程包 MD �
         3. <strong>裝軟體</strong>：照清單分三層，先試算再裝；清單之後慢慢加。<br>
         4. <strong>先放 Codex 登入檔，再第一次開 Codex</strong>，兩個帳號都不用重新登入。<br>
         5. 建 codex2、匯入舊對話（/resume 看得到）、合併記憶與 skills（每步先給你確認）。<br>
-        6. 還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單，最後健康檢查。
+        6. 還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單。<br>
+        7. 掃寫死舊機路徑的程式、檢查開戰要用的交易環境，最後健康檢查。
       </div>
     </div>
 
