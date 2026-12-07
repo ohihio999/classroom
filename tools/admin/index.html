@@ -1,7 +1,8 @@
 <!--
   版本：v6.48
   版更記錄：
-  v6.48 (2026-12-07) [Claude Code / Opus 5.5] - 新增「換電腦／換機接手」卡片（💻 → modal 說明書）：對 AI 說「換電腦」，AI 先列 14 項選單——舊機 SSD 唯讀救資料＋四道驗證、照清單分層裝軟體、Codex 雙帳號（codex／codex2）建置與不重新登入、匯入舊機 Claude／Codex 對話、還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單、修 codex2。技能正本 %USERPROFILE%\.codex\skills\machine-migration\SKILL.md（併入原 ai-terminal-setup）。卡片不含任何帳密或個人檔案內容。排在最後（order 38）。CARD_CONTENT_VERSION 44→46（跳過 45：線上 v6.47「員工上網稽核」卡片曾用 45，該版 2026-11-27 被舊 repo 整站部署蓋掉，原始碼尚未救回，本版不含該卡片）。
+  v6.48 (2026-12-07) [Claude Code / Opus 5.5] - 新增「換電腦／換機接手」卡片（💻 → modal 說明書）：對 AI 說「換電腦」，AI 先列 14 項選單——舊機 SSD 唯讀救資料＋四道驗證、照清單分層裝軟體、Codex 雙帳號（codex／codex2）建置與不重新登入、匯入舊機 Claude／Codex 對話、還原 PowerShell profile（期貨／機房／影片指令）、Terminal 四色 AI 選單、修 codex2。技能正本 %USERPROFILE%\.codex\skills\machine-migration\SKILL.md（併入原 ai-terminal-setup）。卡片不含任何帳密或個人檔案內容。排在最後（order 38）。CARD_CONTENT_VERSION 45→46。同版把 2026-11-27 被舊 repo 整站部署蓋掉的 v6.47「員工上網稽核」卡片從 Hosting 11/17 版本 84c59647 原樣救回作為底稿。
+  v6.47 (2026-11-17) [Codex] - 新增員工上網稽核卡片；公司帳號登入並開啟後台按鈕走本機 sicaudit://login；點卡片開內網後台。CARD_CONTENT_VERSION 44→45。
   v6.46 (2026-11-16) [Claude Code / Opus 5.5] - 新增「公司年度行事曆」卡片（📅 → modal 說明書）：對 AI 說「做明年行事曆」，AI 以去年定案檔為版型，讀人事總處辦公日曆表標國定假日、加公司固定特休、重算每月休日，匯出上傳用 SIC_CAL-YYYY.pdf；之後說「行事曆加 11/23 放假」即可追加。技能正本 C:\Users\admin\.codex\skills\sic-calendar\SKILL.md，程式 C:\Code\sic-calendar\sic_cal.py。卡片不含公司地址電話。排在最後（order 37）。CARD_CONTENT_VERSION 43→44。
   v6.45 (2026-11-15) [Claude Code / Opus 5.5] - 新增「整理桌面／整理檔案」卡片（🗂️ → modal 說明書）：對 AI 說「整理桌面」或「整理檔案」，AI 讀內容判讀、截圖依 30 分鐘時段成段放同一夾、改可搜尋檔名，出 Excel 對照表等你確認後一律搬到 D 槽既有結構，留還原紀錄。技能正本 C:\Users\admin\.codex\skills\file-organizer\SKILL.md。卡片不含任何個人檔案內容。排在最後（order 36）。CARD_CONTENT_VERSION 42→43。
   v6.44 (2026-11-14) [Claude Code / Opus 5.5] - Antigravity 帳號因違反服務條款停權，停用相關入口：「AI 工作台」改為 4 個分頁（拿掉 3 個 AGY 分頁，桌面捷徑同步改）；「AI 額度儀表板」拿掉 🚀（agyswitch:// 會啟動多帳號切換 agy-switcher），說明改為切換已停用。CARD_CONTENT_VERSION 41→42。
@@ -114,6 +115,8 @@
     .tool-name { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 3px; line-height: 1.25; }
     .tool-desc { font-size: 12px; color: #888; line-height: 1.35; }
     .tool-created-at { position: absolute; right: 12px; bottom: 7px; color: #bbb; font-size: 10px; line-height: 1; }
+    .audit-login-btn { margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 6px; background: #146b77; color: #fff; cursor: pointer; font: inherit; font-size: 13px; position: relative; z-index: 1; }
+    .audit-login-btn:hover { background: #0d5059; }
     .tool-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
     .tool-card-wrap:hover .tool-actions, .tool-card-wrap:focus-within .tool-actions { opacity: 1; pointer-events: auto; }
     .tool-action-btn { border: none; border-radius: 999px; width: 30px; height: 30px; background: rgba(255,255,255,0.95); box-shadow: 0 2px 8px rgba(0,0,0,0.12); font-size: 13px; cursor: pointer; color: #444; }
@@ -1980,6 +1983,7 @@ const DEFAULT_TOOLS = [
   { id: 'tradingview-chart-mcp', title: 'TV 背景快照（MCP）', description: 'Selenium 瀏覽器池背景拍圖，傳回多週期高清圖檔給 AI 視覺模型；已綁定 ulOiLJv4 圖表版面', icon: '📷', actionType: 'modal', modalFn: 'openTvChartMcp', infoFn: 'openTvChartMcp', order: 28, createdAt: '2026-09-21T00:00:00+08:00' },
   { id: 'control-center-local', title: '總管理中心（本機）', description: '所有網站、工具與待辦的入口心智圖；沒開按 🚀 啟動 8778', icon: '🧭', actionType: 'link', href: 'http://127.0.0.1:8778/', launchHref: 'ctrlcenter://open', order: -3, createdAt: '2026-10-21T00:00:00+08:00' },
   { id: 'pve-vm102-console', title: 'PVE 主控台 VM 102（內網）', description: 'Proxmox 10.123.17.47 上 VM 102 的網頁主控台；僅公司內網可連', icon: '🗄️', actionType: 'link', href: 'https://10.123.17.47:8006/#v1:0:=qemu%2F102:4:=jsconsole::::::', order: -2, createdAt: '2026-09-30T00:00:00+08:00' },
+  { id: 'sic-web-audit', title: '員工上網稽核（內網）', description: '公司帳號登入後查看人員分組與上網紀錄；登入按鈕僅限已設定的本機電腦使用', icon: '🛡️', actionType: 'link', href: 'https://sic-audit.sic.local/', launchHref: 'sicaudit://login', order: 0.6, createdAt: '2026-11-17T00:00:00+08:00' },
   { id: 'sic-status-page', title: 'SIC 機房狀態（內網）', description: 'Uptime Kuma 狀態頁：15 項核心設備掉線與硬體健康一頁看完；異常同步推播 Telegram；僅公司內網可連', icon: '📡', actionType: 'link', href: 'http://10.123.17.49:3001/status/sic', order: 0.5, createdAt: '2026-09-30T00:00:00+08:00' },
   { id: 'goal-management', title: '目標管理卡片', description: '半年一次的目標管理表，AI 用你的口氣填成果、擬新目標；點卡看教學，🚀 開 Claude 寫目標', icon: '🎯', actionType: 'modal', modalFn: 'openGoalMgmt', infoFn: 'openGoalMgmt', launchHref: videoAgentHref('goal'), order: 29, createdAt: '2026-10-07T00:00:00+08:00' },
   { id: 'courses', title: '線上課程入口', description: '公司購買的 Hahow 課程入口頁：Power Query、Excel x AI、邏輯表達力；帳密另外提供，不在頁面上', icon: '🎓', actionType: 'link', href: '/courses/', order: 30, createdAt: '2026-10-07T00:00:00+08:00' },
@@ -2215,11 +2219,12 @@ function renderTools() {
         <div class="tool-main">
           <div class="tool-name">${escapeHtml(tool.title)}</div>
           <div class="tool-desc">${escapeHtml(tool.description)}</div>
+          ${tool.id === 'sic-web-audit' ? `<button type="button" class="audit-login-btn" onclick="event.stopPropagation(); launchLocalService('sicaudit://login')" onkeydown="event.stopPropagation()">公司帳號登入並開啟後台</button>` : ''}
         </div>
         <div class="tool-created-at">${escapeHtml(formatToolCreatedAt(tool.createdAt))}</div>
       </div>
       <div class="tool-actions">
-        ${tool.launchHref ? `<button class="tool-action-btn" onclick="event.stopPropagation(); launchLocalService('${tool.launchHref}')" title="啟動本機服務">🚀</button>` : ''}
+        ${tool.launchHref && tool.id !== 'sic-web-audit' ? `<button class="tool-action-btn" onclick="event.stopPropagation(); launchLocalService('${tool.launchHref}')" title="啟動本機服務">🚀</button>` : ''}
         ${tool.agyHref ? `<button class="tool-action-btn" onclick="event.stopPropagation(); launchAgyPanorama('${tool.agyHref}')" title="AGY 製作全景學習手冊">🤖</button>` : ''}
         ${tool.infoFn ? `<button class="tool-action-btn" onclick="event.stopPropagation(); ${tool.infoFn}()" title="說明書">📖</button>` : ''}
         <button class="tool-action-btn" onclick="event.stopPropagation(); openEditTool('${tool.id}')" title="編輯">✏️</button>
